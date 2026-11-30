@@ -49,7 +49,8 @@ ZMK_TESTS_RESYNC=1 just test    # west update のあと
 | `combos` | 実行時 combo の既定値が発火する。`layers = <0 1>` の combo は上のレイヤーが有効でも発火し、`<0>` だけのものは発火しない |
 | `trackball-pointer` / `-fixed` | `tb_pointer` の出力が、置き換え前の `zip_xy_transform (XY_SWAP \| Y_INVERT)` と同じ |
 | `gestures` | `config/gestures.dtsi` の組が、保持しているレイヤーに応じて切り替わる（Gesture → 戻る、MacGesture → Spotlight、Gesture + Android → Android の戻る、何も保持しない → カーソル移動） |
-| `trackball-scroll` / `-fixed` | Scroll レイヤーの出力が、置き換え前の固定の処理と同じ（端数の持ち越しを含む） |
+| `trackball-scroll` / `-fixed` | Scroll レイヤーの出力が、置き換え前の固定の処理と同じ（端数の持ち越しを含む）。`trackball-scroll` は `tb_scroll` の既定のレイヤー（7 番目）で確かめる |
+| `trackball-scroll-android` | Android レイヤーが有効な間、縦スクロールだけが逆向きになる（`android_override` の写し） |
 
 - Docker が要る。ホストのディレクトリをコンテナに見せない設定でも動くよう、ワークスペースを Docker のボリューム（`dax6-zmk-tests`）に写してから実行する。Zephyr と `modules/` は初回だけ写す
 - `-fixed` の 2 件は比較の基準で、対になるテストと期待値が同じであることに意味がある
@@ -135,15 +136,14 @@ R central 側に PAW3222 (PixArt) のトラックボールを搭載している�
 
 `trackball_listener` (`zmk,input-listener`) の input-processors チェーン（`boards/shields/dax6/dax6_R.overlay`）:
 
-- **base chain**: `<&tb_pointer>, <&dax_gestures>`
+- **base chain**: `<&tb_pointer>, <&tb_scroll>, <&dax_gestures>`
   - `tb_pointer` が物理方向 → ユーザ視点方向への補正と倍率を担う（実行時に調整できる。定義は `trackball_processors.dtsi`）
+  - `tb_scroll` は自分の `layers`（既定は Scroll レイヤー = 7 番目、`1 << 6`）のどれかが有効な間だけ X→HWHEEL, Y→WHEEL に変換し、向きの反転と粗さ（既定 1/64、分母が大きいほどゆっくり）を掛ける。それ以外のレイヤーでは素通し。**スクロールするレイヤーは daxial の Trackball 画面（Scroll の Layers）で実行時に変えられる**
   - `dax_gestures` がマウスジェスチャーを判定する（定義は `config/gestures.dtsi`、モジュールは `zmk-dax-modules`）
-- **scroll_override** (Scroll レイヤー = 6、`process-next` 付き): `<&tb_pointer>, <&zip_xy_to_scroll_mapper>, <&tb_scroll>`
-  - `zip_xy_to_scroll_mapper` が X→HWHEEL, Y→WHEEL に変換する
-  - `tb_scroll` が向きの反転と粗さ（既定 1/64、分母が大きいほどゆっくり）を担う
-- **android_override** (Android レイヤー = 1、**必ず最後に宣言する**、`process-next` 付き): `<&zip_scroll_transform WHEEL_INV>`
-  - Scroll レイヤー経由で来た WHEEL を反転するだけ。通常の X/Y イベントには無反応
-  - override は宣言順に評価され、最初にマッチしたものが `process-next` なしなら base ごと打ち切る。Android レイヤーは常時アクティブなので、最後に置かないと Scroll を飲み込む
+- **android_override** (Android レイヤー = 1、`process-next` なし): `<&tb_pointer>, <&tb_scroll>, <&zip_scroll_transform WHEEL_INV>, <&dax_gestures>`
+  - base chain と同じ処理に、`tb_scroll` が出した WHEEL の反転を足したもの
+  - override は base chain より先に走るので、`process-next` で base に渡す形では `tb_scroll` より前に反転することになり効かない。そのためチェーン全体を持つ
+  - スクロールのレイヤーを listener の override（`layers` はビルド時に固定）で持たないのは、実行時に変えられるようにするため（[ADR-0016](./docs/adr/0016-scroll-layer-as-a-runtime-setting.md)）
 
 `WHEEL_INV` は `(INPUT_TRANSFORM_Y_INVERT)` の略記。
 

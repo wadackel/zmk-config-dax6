@@ -1,0 +1,58 @@
+#include "../common.dtsi"
+#include "../../boards/shields/dax6/trackball_processors.dtsi"
+
+#define EMPTY_LAYER(name) name { bindings = <&trans &trans &trans &trans>; }
+
+// The same movement as trackball-scroll with the Android overlay on: vertical scrolling comes out
+// reversed, horizontal as it was. The listener is dax6_R.overlay's.
+/ {
+    keymap {
+        compatible = "zmk,keymap";
+        default_layer {
+            bindings = <&tog 1 &mo 6 &none &none>;
+        };
+        EMPTY_LAYER(android_layer);
+        EMPTY_LAYER(layer_2);
+        EMPTY_LAYER(layer_3);
+        EMPTY_LAYER(layer_4);
+        EMPTY_LAYER(layer_5);
+        EMPTY_LAYER(scroll_layer);
+    };
+
+    mock_trackball: mock_trackball {
+        compatible = "zmk,input-mock";
+        event-startup-delay = <1000>;
+        event-period = <20>;
+        events
+            = <INPUT_EV_REL INPUT_REL_X 100 1>
+            , <INPUT_EV_REL INPUT_REL_X 100 1>
+            , <INPUT_EV_REL INPUT_REL_Y (-128) 1>
+            ;
+    };
+
+    trackball_listener {
+        compatible = "zmk,input-listener";
+        device = <&mock_trackball>;
+        input-processors = <&tb_pointer>, <&tb_scroll>;
+
+        android_override {
+            layers = <1>;
+            input-processors
+                = <&tb_pointer>
+                , <&tb_scroll>
+                , <&zip_scroll_transform (INPUT_TRANSFORM_Y_INVERT)>
+                ;
+        };
+    };
+};
+
+&kscan {
+    // Android toggled on at 300 ms (released at 600), Scroll held 700-1500 ms around the reports
+    // at 1000-1040 ms.
+    events = <
+        ZMK_MOCK_PRESS(0,0,300)
+        ZMK_MOCK_RELEASE(0,0,100)
+        ZMK_MOCK_PRESS(0,1,800)
+        ZMK_MOCK_RELEASE(0,1,10)
+    >;
+};
