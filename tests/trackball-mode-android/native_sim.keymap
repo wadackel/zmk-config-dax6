@@ -1,0 +1,74 @@
+#include "../common.dtsi"
+#include <behaviors/pointer_mode.dtsi>
+#include "../../boards/shields/dax6/trackball_processors.dtsi"
+
+#define EMPTY_LAYER(name) name { bindings = <&trans &trans &trans &trans>; }
+
+// A mode made at runtime, here the first free slot at a third, slows scrolling, and on Android the
+// slowed scrolling is still reversed. The same three reports come twice with the Android overlay
+// on and the Scroll layer held: at 1000-1200 ms as they are, and at 1300-1500 ms while the mode is
+// held. The listener is dax6_R.overlay's, without the gestures.
+&tb_mode_0 {
+    scale-divisor = <3>;
+};
+
+/ {
+    keymap {
+        compatible = "zmk,keymap";
+        default_layer {
+            bindings = <&tog 1 &mo 6 &dax_mode_hold 2 &none>;
+        };
+        EMPTY_LAYER(android_layer);
+        EMPTY_LAYER(layer_2);
+        EMPTY_LAYER(layer_3);
+        EMPTY_LAYER(layer_4);
+        EMPTY_LAYER(layer_5);
+        EMPTY_LAYER(scroll_layer);
+    };
+
+    mock_trackball: mock_trackball {
+        compatible = "zmk,input-mock";
+        event-startup-delay = <1000>;
+        event-period = <100>;
+        events
+            = <INPUT_EV_REL INPUT_REL_X 384 1>
+            , <INPUT_EV_REL INPUT_REL_X 384 1>
+            , <INPUT_EV_REL INPUT_REL_Y (-384) 1>
+            , <INPUT_EV_REL INPUT_REL_X 384 1>
+            , <INPUT_EV_REL INPUT_REL_X 384 1>
+            , <INPUT_EV_REL INPUT_REL_Y (-384) 1>
+            ;
+    };
+
+    trackball_listener {
+        compatible = "zmk,input-listener";
+        device = <&mock_trackball>;
+        input-processors
+            = <&tb_pointer>, <&tb_scroll>
+            , <&tb_mode_0>, <&tb_mode_1>, <&tb_mode_2>, <&tb_mode_3>, <&tb_mode_4>, <&tb_mode_5>
+            ;
+
+        android_override {
+            layers = <1>;
+            input-processors
+                = <&tb_pointer>
+                , <&tb_scroll>
+                , <&tb_mode_0>, <&tb_mode_1>, <&tb_mode_2>, <&tb_mode_3>, <&tb_mode_4>, <&tb_mode_5>
+                , <&zip_scroll_transform (INPUT_TRANSFORM_Y_INVERT)>
+                ;
+        };
+    };
+};
+
+&kscan {
+    // Each delay is the gap to the next key event: Android toggled on at 300 ms, Scroll held
+    // 700-1700 ms, the mode held 1250-1600 ms.
+    events = <
+        ZMK_MOCK_PRESS(0,0,300)
+        ZMK_MOCK_RELEASE(0,0,100)
+        ZMK_MOCK_PRESS(0,1,550)
+        ZMK_MOCK_PRESS(1,0,350)
+        ZMK_MOCK_RELEASE(1,0,100)
+        ZMK_MOCK_RELEASE(0,1,10)
+    >;
+};

@@ -4,7 +4,7 @@
 #define EMPTY_LAYER(name) name { bindings = <&trans &trans &trans &trans>; }
 
 // The same movement as trackball-scroll with the Android overlay on: vertical scrolling comes out
-// reversed, horizontal as it was. The listener is dax6_R.overlay's.
+// reversed, horizontal as it was. The listener is dax6_R.overlay's, without the gestures.
 / {
     keymap {
         compatible = "zmk,keymap";
@@ -33,13 +33,17 @@
     trackball_listener {
         compatible = "zmk,input-listener";
         device = <&mock_trackball>;
-        input-processors = <&tb_pointer>, <&tb_scroll>;
+        input-processors
+            = <&tb_pointer>, <&tb_scroll>
+            , <&tb_mode_0>, <&tb_mode_1>, <&tb_mode_2>, <&tb_mode_3>, <&tb_mode_4>, <&tb_mode_5>
+            ;
 
         android_override {
             layers = <1>;
             input-processors
                 = <&tb_pointer>
                 , <&tb_scroll>
+                , <&tb_mode_0>, <&tb_mode_1>, <&tb_mode_2>, <&tb_mode_3>, <&tb_mode_4>, <&tb_mode_5>
                 , <&zip_scroll_transform (INPUT_TRANSFORM_Y_INVERT)>
                 ;
         };
