@@ -30,7 +30,7 @@ override は base chain より先に走る（`input_listener.c` の `filter_with
 - 出力は変更前と同じ。`tests/trackball-scroll` の期待値は変えずに通り、`tests/trackball-scroll-android` で Android の縦反転を確かめた
 - `dax_pointer` のスロット 1（Scroll）の既定値が変わる（`xy_to_scroll` が true、`layers` が `1 << 6`）。キーボードに保存済みの値があれば、それが優先される
 - daxs に同じ変更を入れて実機で確かめた（2026-12-01）。書き込み後の Scroll は `xy_to_scroll` が true、`layers` が `64`。Scroll レイヤーを押している間だけスクロールになり、`layers` を Mouse レイヤーに替えると Mouse レイヤーでスクロールし、Scroll レイヤーではカーソルが動いた
-- `layers` は keymap 順の位置を数えるので、ZMK Studio でレイヤーを並べ替えると、スクロールするレイヤーも位置で付いていく（レイヤー ID ではない）
+- `layers` は keymap 順の位置を数えるので、ZMK Studio でレイヤーを並べ替えると、スクロールするレイヤーも位置で付いていく（レイヤー ID ではない）。ADR-0017 で layer id を数えるように変わった
 
 ## Status
 
