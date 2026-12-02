@@ -49,7 +49,7 @@ ZMK_TESTS_RESYNC=1 just test    # west update のあと
 | `combos` | 実行時 combo の既定値が発火する。`layers = <0 1>` の combo は上のレイヤーが有効でも発火し、`<0>` だけのものは発火しない |
 | `trackball-pointer` / `-fixed` | `tb_pointer` の出力が、置き換え前の `zip_xy_transform (XY_SWAP \| Y_INVERT)` と同じ |
 | `gestures` | `config/gestures.dtsi` の組が、保持しているレイヤーに応じて切り替わる（Gesture → 戻る、MacGesture → Spotlight、Gesture + Android → Android の戻る、何も保持しない → カーソル移動） |
-| `trackball-scroll` / `-fixed` | Scroll レイヤーの出力が、置き換え前の固定の処理と同じ（端数の持ち越しを含む）。`trackball-scroll` は `tb_scroll` の既定のレイヤー（7 番目）で確かめる |
+| `trackball-scroll` / `-fixed` | Scroll レイヤーの出力が、置き換え前の固定の処理と同じ（端数の持ち越しを含む）。`trackball-scroll` は `tb_scroll` の既定のレイヤー（id 6）で確かめる |
 | `trackball-scroll-android` | Android レイヤーが有効な間、縦スクロールだけが逆向きになる（`android_override` の写し） |
 
 - Docker が要る。ホストのディレクトリをコンテナに見せない設定でも動くよう、ワークスペースを Docker のボリューム（`dax6-zmk-tests`）に写してから実行する。Zephyr と `modules/` は初回だけ写す
@@ -138,7 +138,7 @@ R central 側に PAW3222 (PixArt) のトラックボールを搭載している�
 
 - **base chain**: `<&tb_pointer>, <&tb_scroll>, <&dax_gestures>`
   - `tb_pointer` が物理方向 → ユーザ視点方向への補正と倍率を担う（実行時に調整できる。定義は `trackball_processors.dtsi`）
-  - `tb_scroll` は自分の `layers`（既定は Scroll レイヤー = 7 番目、`1 << 6`）のどれかが有効な間だけ X→HWHEEL, Y→WHEEL に変換し、向きの反転と粗さ（既定 1/64、分母が大きいほどゆっくり）を掛ける。それ以外のレイヤーでは素通し。**スクロールするレイヤーは daxial の Trackball 画面（Scroll の Layers）で実行時に変えられる**
+  - `tb_scroll` は自分の `layers`（既定は Scroll レイヤー = id 6、`1 << 6`）のどれかが有効な間だけ X→HWHEEL, Y→WHEEL に変換し、向きの反転と粗さ（既定 1/64、分母が大きいほどゆっくり）を掛ける。それ以外のレイヤーでは素通し。**スクロールするレイヤーは daxial の Trackball 画面（Scroll の Layers）で実行時に変えられる**
   - `dax_gestures` がマウスジェスチャーを判定する（定義は `config/gestures.dtsi`、モジュールは `zmk-dax-modules`）
 - **android_override** (Android レイヤー = 1、`process-next` なし): `<&tb_pointer>, <&tb_scroll>, <&zip_scroll_transform WHEEL_INV>, <&dax_gestures>`
   - base chain と同じ処理に、`tb_scroll` が出した WHEEL の反転を足したもの
@@ -408,7 +408,8 @@ invert / scroll-layers は **driver Kconfig ではなく ZMK input-processor** �
 - **割当も Save まで RAM にある。** Discard で戻り、Reset で既定値に戻る（Reset も Save まで RAM）
 - **保存済みの割当は keymap より強い。** keymap の `cw-binding` を書き換えてフラッシュしても、daxial で保存した方向には反映されない。戻すには daxial で Reset して Save する
 - **`sensor-bindings` を `dax_enc_*` 以外の behavior にしたレイヤーは daxial から編集できない。** そのレイヤーの割当は書き込みが断られる
-- スロットは layer id で数える。Studio でレイヤーを並べ替えても、割当はその層についていく
+- スロットは layer id で数える（`(layer id × センサー数 + センサー) × 2 + 方向`）。レイヤーを並べ替えても、予約レイヤーが増えても、割当はその層についていく
+- 予約レイヤーの `sensor-bindings` は `dax_enc_trans`（回転を下のレイヤーへ素通しする）。daxial でそのレイヤーを足すと、そこに割当を書ける
 - 回転方向ごとの既定値を keymap で変えるときは、レイヤーの `sensor-bindings` ではなく behavior ノードを編集する。ノードは複数のレイヤーで共有されている
 - `triggers-per-rotation` はコンパイル時のまま。`&msc_input_listener` の Android 反転と 3/5 倍率は `&msc` の下流なので、daxial で割当を変えても効き続ける
 
@@ -423,7 +424,7 @@ invert / scroll-layers は **driver Kconfig ではなく ZMK input-processor** �
 
 | 番号 | 名前 | 説明 |
 |------|------|------|
-| 0 | default_layer | デフォルト |
+| 0 | Base | デフォルト |
 | 1 | Android | BLE プロファイル 3 選択中に常時アクティブな OS オーバーレイ |
 | 2 | Symbol | 記号 |
 | 3 | Num | 数字 |
@@ -433,6 +434,18 @@ invert / scroll-layers は **driver Kconfig ではなく ZMK input-processor** �
 | 7 | Device | BLE設定 |
 | 8 | MacGesture | macOS用マウスジェスチャの目印 (Mouse layerから保持) |
 | 9 | Gesture | 通常のマウスジェスチャの目印 (Mouse layerから保持) |
+| 10 | reserved_10 | 予約。daxial の「+ New layer」で使う（全キー・エンコーダーとも透過） |
+| 11 | reserved_11 | 予約。daxial の「+ New layer」で使う（全キー・エンコーダーとも透過） |
+| 12 | reserved_12 | 予約。daxial の「+ New layer」で使う（全キー・エンコーダーとも透過） |
+| 13 | reserved_13 | 予約。daxial の「+ New layer」で使う（全キー・エンコーダーとも透過） |
+| 14 | reserved_14 | 予約。daxial の「+ New layer」で使う（全キー・エンコーダーとも透過） |
+| 15 | reserved_15 | 予約。daxial の「+ New layer」で使う（全キー・エンコーダーとも透過） |
+
+番号は layer id。名前は `display-name`。daxial でレイヤーを追加・削除・並べ替え・複製でき、そのときは予約レイヤーが使われる（Save まで RAM）。
+
+- **keymap にレイヤーを足すときは、`reserved_*` より前に置いて予約を 1 つ消す。** ZMK は有効なレイヤーから順に id を振るので、予約レイヤーより後ろに置いたレイヤーは id がずれる。合計は 16 枚のまま（レイヤー 1 枚はキーごとに binding 1 つ分の RAM と flash を使う）
+- **レイヤーは id で数える。** combo の `layers`、ポインターモードの `active-layers`、ジェスチャーの `layers` / `require-layers`、マウスレイヤーはどれも layer id（keymap に書いた順の番号）を指す。daxial でレイヤーを並べ替えても、設定は同じレイヤーについていく
+- **全レイヤーに `display-name` を付ける。** 名前のないレイヤーを daxial は位置で「Layer N」と表示するので、並べ替えや削除で別のレイヤーの表示名が変わってしまう
 
 ### Android オーバーレイレイヤー (= 1)
 

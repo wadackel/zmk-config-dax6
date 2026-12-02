@@ -38,3 +38,4 @@ ADRは決定の凍結ポイントを残し、AGENTS.md はその決定を反映�
 | [0014](./0014-own-gesture-module.md) | Replace zmk-mouse-gesture with a layer-selected gesture processor | Draft | 2026-10-11 |
 | [0015](./0015-dax-runtime-combo.md) | Runtime-editable combos matched by ZMK's combo code | Draft | 2026-10-17 |
 | [0016](./0016-scroll-layer-as-a-runtime-setting.md) | Scroll layer as a runtime setting of the Scroll processor | Draft | 2026-11-30 |
+| [0017](./0017-reserved-layers-counted-by-id.md) | Reserved layers for daxial, with every layer setting counted by id | Draft | 2026-12-02 |
