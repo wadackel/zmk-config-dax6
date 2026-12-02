@@ -26,7 +26,7 @@
         events
             = <INPUT_EV_REL INPUT_REL_X 100 1>
             , <INPUT_EV_REL INPUT_REL_X 100 1>
-            , <INPUT_EV_REL INPUT_REL_Y (-128) 1>
+            , <INPUT_EV_REL INPUT_REL_Y (-130) 1>
             ;
     };
 
@@ -36,6 +36,7 @@
         input-processors
             = <&tb_pointer>, <&tb_scroll>
             , <&tb_mode_0>, <&tb_mode_1>, <&tb_mode_2>, <&tb_mode_3>, <&tb_mode_4>, <&tb_mode_5>
+            , <&tb_speed>
             ;
 
         android_override {
@@ -44,6 +45,7 @@
                 = <&tb_pointer>
                 , <&tb_scroll>
                 , <&tb_mode_0>, <&tb_mode_1>, <&tb_mode_2>, <&tb_mode_3>, <&tb_mode_4>, <&tb_mode_5>
+                , <&tb_speed>
                 , <&zip_scroll_transform (INPUT_TRANSFORM_Y_INVERT)>
                 ;
         };
