@@ -19,7 +19,7 @@ wadackel/daxial#193 で、モードの速さを絶対値のカーブ（ボール
 | スクロールの速さ | `tb_scroll` の `scale-divisor = <64>` | 基準のスクロールのカーブ `scroll-curve = <0 219>`（21.9 ステップ/インチ = 1400 / 64、設定 `base_scroll_curve`） |
 | センサーの解像度 | 設定 | ファームウェアがポインターのカーブの最高点から選ぶ（既定値では 1406 CPI）。`&tb_speed { sensor = <&trackball>; }` |
 | モードの速さ | 倍率（掛け合わさる） | モードごとのカーブ（無ければ変えない）。勝ったモードのものだけが効く |
-| チェーンの最後 | `tb_mode_5`（Android は WHEEL の反転） | `tb_speed`（Android では WHEEL の反転の前。binding は「すべての `dax,input-processor-pointer` の後」を求め、反転は符号を変えるだけなので前後で出力は同じ。daxs と同じ形） |
+| チェーンの最後 | `tb_mode_5`（Android は WHEEL の反転） | `tb_speed`（Android では WHEEL の反転の前。binding は「すべてのチェーンの最後、すべての `dax,input-processor-pointer` の後」と書くが、反転は符号を変えるだけで前後の出力は同じなので、daxs と同じく反転の前に置いた） |
 | ジェスチャーの大きさ | センサーの数で `stroke-size = <300>` | 同じ値を `stroke-cpi = <1400>` で数え、センサーの解像度に換算する |
 | `CONFIG_ZMK_TRACKBALL_SETTINGS`、`track-remainders` | あり | 削除（モジュールから消えた） |
 
