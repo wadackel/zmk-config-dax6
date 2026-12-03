@@ -357,7 +357,7 @@ invert / scroll-layers は **driver Kconfig ではなく ZMK input-processor** �
 |---|---|
 | キー割当・レイヤー名 | 公式 ZMK Studio の RPC |
 | エンコーダーの回転割当（レイヤー別・方向別） | `zmk-dax-modules` の `src/encoder/`（`dax_encoder`、値は `dax_settings` 経由）。DYA Studio からは編集できない |
-| トラックボールの向き・倍率、Scroll レイヤーの向き・粗さ | `zmk-dax-modules` の `src/pointer/`（`dax_pointer`、値は `dax_settings` 経由）。DYA Studio からは編集できない |
+| トラックボールの向き・倍率・加速、Scroll レイヤーの向き・粗さ・加速 | `zmk-dax-modules` の `src/pointer/`（`dax_pointer`、値は `dax_settings` 経由）。DYA Studio からは編集できない |
 | combo | `zmk-dax-modules` の `src/combo/`（`dax_combo`）。DYA Studio からは編集できない |
 | マクロ | `zmk-dax-modules` の `src/macro/`（`dax_macro`）。DYA Studio からは編集できない |
 | マウスジェスチャー（調整値、組のレイヤー、パターンと割当） | `zmk-dax-modules`（`dax_gesture`、値は `dax_settings` 経由） |
@@ -377,6 +377,7 @@ invert / scroll-layers は **driver Kconfig ではなく ZMK input-processor** �
 
 - `tb_pointer` は反転を「入替の前の軸」で判定する。`xy-swap; x-invert;` が、以前の `zip_xy_transform (XY_SWAP | Y_INVERT)` と同じ結果になる
 - `tb_pointer` は Scroll レイヤーのチェーンでも先頭にいるので、その倍率はスクロールにも掛かる
+- 加速（`accel-min` / `accel-max` / `accel-speed` / `accel-curve`）はどのプロセッサにも書かず、既定値の加速なしのまま。daxial でモードごとに設定する。`tb_pointer` と `tb_mode_*` の加速は `tb_scroll` がスクロールに変えている間は止まるので、スクロールを加速できるのはスクロールに変えているモード自身の加速だけ（既定では `tb_scroll`）（[ADR-0018](./docs/adr/0018-pointer-acceleration-module.md)）
 - エンコーダーのスクロール（`&msc_input_listener` 側の反転と 3/5 倍率）は固定のまま
 
 ### cmd+tab
